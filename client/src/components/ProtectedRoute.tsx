@@ -1,69 +1,22 @@
-
-import { useEffect, useState, type ReactNode } from "react";
-import { Navigate } from "react-router-dom";
-import api from "../lib/api";
+import type { ReactNode } from "react";
+import { Link, Navigate } from "react-router-dom";
+import { ShieldAlert } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import type { Permission } from "../lib/rbac";
+import type { UserRole } from "../types";
 
 interface ProtectedRouteProps {
   children: ReactNode;
+  allowedRoles?: readonly UserRole[];
+  requiredPermission?: Permission;
 }
-
-type AuthStatus = "checking" | "authenticated" | "unauthenticated" | "error";
 
 export default function ProtectedRoute({
   children,
+  allowedRoles,
+  requiredPermission,
 }: ProtectedRouteProps) {
-  const [status, setStatus] = useState<AuthStatus>("checking");
-  const [retry, setRetry] = useState(0);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function verifySession() {
-      const token = sessionStorage.getItem("sclaria_token");
-
-      if (!token) {
-        if (isMounted) setStatus("unauthenticated");
-        return;
-      }
-
-      setStatus("checking");
-
-      try {
-        await api.get("/auth/me");
-
-        if (isMounted) {
-          setStatus("authenticated");
-        }
-      } catch (error: unknown) {
-        if (!isMounted) return;
-
-        const statusCode =
-          typeof error === "object" &&
-          error !== null &&
-          "response" in error
-            ? (
-                error as {
-                  response?: { status?: number };
-                }
-              ).response?.status
-            : undefined;
-
-        if (statusCode === 401 || statusCode === 403) {
-          sessionStorage.removeItem("sclaria_token");
-          sessionStorage.removeItem("sclaria_user");
-          setStatus("unauthenticated");
-        } else {
-          setStatus("error");
-        }
-      }
-    }
-
-    void verifySession();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [retry]);
+  const { status, refreshSession, hasRole, can } = useAuth();
 
   if (status === "checking") {
     return (
@@ -87,11 +40,36 @@ export default function ProtectedRoute({
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 text-white">
         <p>Unable to verify your session. Please check your connection.</p>
         <button
-          onClick={() => setRetry((value) => value + 1)}
+          onClick={() => void refreshSession()}
           className="rounded-lg bg-blue-600 px-5 py-2 font-semibold hover:bg-blue-500"
         >
           Retry
         </button>
+      </div>
+    );
+  }
+
+  const roleAuthorized = !allowedRoles || hasRole(allowedRoles);
+  const permissionAuthorized = !requiredPermission || can(requiredPermission);
+
+  if (!roleAuthorized || !permissionAuthorized) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center rounded-2xl border border-red-200 bg-white p-8 text-center shadow-sm">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-600">
+          <ShieldAlert size={28} />
+        </div>
+        <h1 className="text-2xl font-bold text-slate-900">
+          403 – Access Denied
+        </h1>
+        <p className="mt-2 text-sm text-slate-500">
+          You do not have permission to view this page with your current role.
+        </p>
+        <Link
+          to="/"
+          className="mt-6 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500"
+        >
+          Return to Dashboard
+        </Link>
       </div>
     );
   }

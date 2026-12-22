@@ -8,6 +8,12 @@ import { env } from "./config/env";
 import healthRoutes from "./routes/health.routes";
 import userRoutes from "./routes/user.routes";
 import userManagementRoutes from "./routes/user-management.routes";
+import dashboardRoutes from "./routes/dashboard.routes";
+import scanRoutes from "./routes/scan.routes";
+import adminRoutes from "./routes/admin.routes";
+import chatRoutes from "./routes/chat.routes";
+import searchRoutes from "./routes/search.routes";
+import notificationRoutes from "./routes/notification.routes";
 
 const app = express();
 
@@ -39,6 +45,12 @@ const apiLimiter = rateLimit({
 app.use("/api", apiLimiter);
 app.use("/api/users", userRoutes);
 app.use("/api/admin/users", userManagementRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/scans", scanRoutes);
+app.use("/api/chat", chatRoutes);
+app.use("/api/search", searchRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.get("/", (_req: Request, res: Response) => {
   res.json({
@@ -59,11 +71,27 @@ app.use((_req: Request, res: Response) => {
 
 app.use(
   (
-    error: Error,
+    error: Error & { status?: number; type?: string },
     _req: Request,
     res: Response,
     _next: NextFunction
   ) => {
+    if (error.type === "entity.too.large" || error.status === 413) {
+      res.status(413).json({
+        success: false,
+        message: "Request payload exceeds the maximum allowed size.",
+      });
+      return;
+    }
+
+    if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
+      res.status(400).json({
+        success: false,
+        message: "Malformed JSON request body.",
+      });
+      return;
+    }
+
     console.error("API error:", error.message);
 
     res.status(500).json({

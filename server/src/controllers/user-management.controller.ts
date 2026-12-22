@@ -3,6 +3,8 @@ import mongoose from "mongoose";
 
 import User from "../models/User.model";
 import AdminGovernanceLock from "../models/AdminGovernanceLock.model";
+import { recordAuditLog } from "../utils/audit";
+import { createUserNotification } from "../utils/notification";
 
 import { userIdSchema } from "../validators/user.validator";
 import {
@@ -145,8 +147,23 @@ export async function updateUserRole(
         }
       }
 
+      const previousRole = target.role;
       target.role = newRole;
       await target.save({ session });
+
+      await recordAuditLog({
+        req,
+        action: "USER_ROLE_UPDATED",
+        targetType: "User",
+        targetId: target._id.toString(),
+        outcome: "success",
+        details: {
+          targetEmail: target.email,
+          previousRole,
+          newRole,
+        },
+        session,
+      });
 
       return {
         status: 200,
@@ -163,6 +180,16 @@ export async function updateUserRole(
         },
       };
     });
+
+    if (result.status === 200) {
+      void createUserNotification({
+        userId: targetId,
+        type: "admin_event",
+        title: "Account Role Updated",
+        message: `Your account role was updated to ${validation.data.role}.`,
+        link: "/settings",
+      });
+    }
 
     res.status(result.status).json(result.body);
   } catch (error) {
@@ -247,8 +274,23 @@ export async function updateUserStatus(
         }
       }
 
+      const previousStatus = target.status;
       target.status = validation.data.status;
       await target.save({ session });
+
+      await recordAuditLog({
+        req,
+        action: "USER_STATUS_UPDATED",
+        targetType: "User",
+        targetId: target._id.toString(),
+        outcome: "success",
+        details: {
+          targetEmail: target.email,
+          previousStatus,
+          newStatus: target.status,
+        },
+        session,
+      });
 
       return {
         status: 200,

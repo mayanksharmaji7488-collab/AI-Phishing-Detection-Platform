@@ -65,11 +65,12 @@ export function hasPermission(
   role: UserRole,
   permission: Permission
 ): boolean {
-  return ROLE_PERMISSIONS[role].includes(permission);
+  const permissions = ROLE_PERMISSIONS[role];
+  return Array.isArray(permissions) ? permissions.includes(permission) : false;
 }
 
 export function getRolePermissions(
   role: UserRole
 ): readonly Permission[] {
-  return ROLE_PERMISSIONS[role];
+  return ROLE_PERMISSIONS[role] ?? [];
 }

@@ -1,5 +1,59 @@
-
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-soft-strong: #dbeafe;
+  --accent-text: #1d4ed8;
+  --accent-ring: rgb(37 99 235 / 0.35);
+}
+
+html[data-accent="zinc"] {
+  --accent: #52525b;
+  --accent-hover: #3f3f46;
+  --accent-soft: #f4f4f5;
+  --accent-soft-strong: #e4e4e7;
+  --accent-text: #3f3f46;
+  --accent-ring: rgb(82 82 91 / 0.35);
+}
+
+html[data-accent="rose"] {
+  --accent: #e11d48;
+  --accent-hover: #be123c;
+  --accent-soft: #fff1f2;
+  --accent-soft-strong: #ffe4e6;
+  --accent-text: #be123c;
+  --accent-ring: rgb(225 29 72 / 0.35);
+}
+
+html[data-accent="green"] {
+  --accent: #16a34a;
+  --accent-hover: #15803d;
+  --accent-soft: #f0fdf4;
+  --accent-soft-strong: #dcfce7;
+  --accent-text: #15803d;
+  --accent-ring: rgb(22 163 74 / 0.35);
+}
+
+html[data-accent="orange"] {
+  --accent: #ea580c;
+  --accent-hover: #c2410c;
+  --accent-soft: #fff7ed;
+  --accent-soft-strong: #ffedd5;
+  --accent-text: #c2410c;
+  --accent-ring: rgb(234 88 12 / 0.35);
+}
+
+html.dark {
+  color-scheme: dark;
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, #0f172a);
+  --accent-soft-strong: color-mix(in srgb, var(--accent) 28%, #0f172a);
+  --accent-text: color-mix(in srgb, var(--accent) 72%, white);
+}
 
 * {
   box-sizing: border-box;
@@ -17,4 +71,77 @@ body {
   font-family: Inter, system-ui, sans-serif;
   background: #f5f7fb;
   color: #0f172a;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+html.dark body {
+  background: #020617;
+  color: #f1f5f9;
+}
+
+/* Shared accent primitives. They allow new UI to opt in without duplicating
+   palette definitions, while the compatibility rules below migrate existing
+   primary controls from the former fixed-blue palette. */
+.accent-bg { background-color: var(--accent); color: white; }
+.accent-bg:hover { background-color: var(--accent-hover); }
+.accent-soft { background-color: var(--accent-soft); color: var(--accent-text); }
+.accent-border { border-color: var(--accent); }
+.accent-text { color: var(--accent-text); }
+
+html[data-accent] .bg-blue-600 { background-color: var(--accent); }
+html[data-accent] .bg-blue-500 { background-color: var(--accent-hover); }
+html[data-accent] .bg-blue-50 { background-color: var(--accent-soft); }
+html[data-accent] .text-blue-600,
+html[data-accent] .text-blue-700 { color: var(--accent-text); }
+html[data-accent] .border-blue-600,
+html[data-accent] .border-blue-500 { border-color: var(--accent); }
+html[data-accent] .hover\:bg-blue-500:hover { background-color: var(--accent-hover); }
+html[data-accent] .hover\:bg-blue-100:hover { background-color: var(--accent-soft-strong); }
+html[data-accent] .hover\:text-blue-500:hover,
+html[data-accent] .hover\:text-blue-800:hover { color: var(--accent-text); }
+html[data-accent] .focus\:border-blue-500:focus { border-color: var(--accent); }
+
+/* Legacy page utilities are normalized here so every existing card, table,
+   form, and menu inherits the selected mode without a risky component rewrite. */
+html:not(.dark) .hover\:bg-slate-50:hover { background-color: var(--accent-soft); }
+html.dark .bg-white { background-color: #0f172a; }
+html.dark .bg-slate-50 { background-color: #1e293b; }
+html.dark .border-slate-200,
+html.dark .border-slate-100 { border-color: #334155; }
+html.dark .divide-slate-100 > :not(:last-child) { border-color: #334155; }
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700 { color: #f1f5f9; }
+html.dark .text-slate-600,
+html.dark .text-slate-500 { color: #cbd5e1; }
+html.dark .text-slate-400 { color: #94a3b8; }
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover { background-color: #1e293b; }
+html:not(.dark) [class*="bg-blue-50"] { background-color: var(--accent-soft); }
+html.dark [class*="dark:bg-blue-950"] { background-color: var(--accent-soft); }
+html.dark [class*="dark:text-blue-"] { color: var(--accent-text); }
+html.dark [class*="dark:border-blue-"] { border-color: var(--accent); }
+
+button,
+a,
+input,
+select,
+textarea,
+[role="button"] {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 180ms;
+  transition-timing-function: ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

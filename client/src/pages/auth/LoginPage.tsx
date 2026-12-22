@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ShieldCheck, Eye, EyeOff, Loader2 } from "lucide-react";
 import api from "../../lib/api";
+import { useAuth } from "../../context/AuthContext";
 
 interface LoginResponse {
   success: boolean;
@@ -19,6 +20,7 @@ interface LoginResponse {
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { setSession } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,9 +42,8 @@ export default function LoginPage() {
 
       const { token, user } = response.data;
 
-      // Keep the login session in this browser tab.
-      sessionStorage.setItem("sclaria_token", token);
-      sessionStorage.setItem("sclaria_user", JSON.stringify(user));
+      // Keep the login session in this browser tab and sync AuthContext.
+      setSession(token, user);
 
       navigate("/", { replace: true });
     } catch (err: unknown) {

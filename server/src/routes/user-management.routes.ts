@@ -7,13 +7,14 @@ import {
 
 import {
   authenticate,
-  authorize,
+  authorizePermission,
 } from "../middleware/auth.middleware";
+import { PERMISSIONS } from "../constants/rbac";
 
 const router = Router();
 
 router.use(authenticate);
-router.use(authorize("Admin"));
+router.use(authorizePermission(PERMISSIONS.USERS_MANAGE));
 
 router.patch("/:id/role", updateUserRole);
 router.patch("/:id/status", updateUserStatus);

@@ -10,6 +10,7 @@ import {
   hasPermission,
   type Permission,
 } from "../constants/rbac";
+import { recordAuditLog } from "../utils/audit";
 
 export async function authenticate(
   req: Request,
@@ -105,6 +106,15 @@ export function authorize(...allowedRoles: UserRole[]) {
     }
 
     if (!allowedRoles.includes(req.authUser.role)) {
+      void recordAuditLog({
+        req,
+        action: "UNAUTHORIZED_ACCESS_ATTEMPT",
+        targetType: "Route",
+        targetId: `${req.method} ${req.originalUrl}`,
+        outcome: "denied",
+        details: { requiredRoles: allowedRoles },
+      });
+
       res.status(403).json({
         success: false,
         message: "You do not have permission to access this resource.",
@@ -132,6 +142,15 @@ export function authorizePermission(permission: Permission) {
     }
 
     if (!hasPermission(req.authUser.role, permission)) {
+      void recordAuditLog({
+        req,
+        action: "UNAUTHORIZED_ACCESS_ATTEMPT",
+        targetType: "Route",
+        targetId: `${req.method} ${req.originalUrl}`,
+        outcome: "denied",
+        details: { requiredPermission: permission },
+      });
+
       res.status(403).json({
         success: false,
         message: "You do not have permission to access this resource.",

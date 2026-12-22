@@ -11,6 +11,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
   JWT_EXPIRES_IN: z.string().default("1d"),
   CLIENT_ORIGIN: z.string().url().default("http://localhost:5173"),
+  AI_PROVIDER: z.enum(["gemini", "openai"]).default("gemini"),
+  AI_API_KEY: z.string().optional(),
+  GEMINI_API_KEY: z.string().optional(),
+  AI_MODEL: z.string().default("gemini-2.5-flash"),
 });
 
 const result = envSchema.safeParse(process.env);

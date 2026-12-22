@@ -1,9 +1,12 @@
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+import { z } from "zod";
 
 import User from "../models/User.model";
 
 dotenv.config();
+
+const emailSchema = z.string().trim().email().max(254);
 
 async function bootstrapAdmin(): Promise<void> {
   const emailArgument = process.argv[2];
@@ -14,7 +17,12 @@ async function bootstrapAdmin(): Promise<void> {
     );
   }
 
-  const email = emailArgument.trim().toLowerCase();
+  const parsedEmail = emailSchema.safeParse(emailArgument);
+  if (!parsedEmail.success) {
+    throw new Error("Invalid email address provided.");
+  }
+
+  const email = parsedEmail.data.toLowerCase();
   const mongoUri = process.env.MONGODB_URI;
 
   if (!mongoUri) {
@@ -23,6 +31,17 @@ async function bootstrapAdmin(): Promise<void> {
 
   try {
     await mongoose.connect(mongoUri);
+
+    // One-time bootstrap safeguard: do not run if an Admin already exists.
+    const existingAdmin = await User.findOne({ role: "Admin" }).select(
+      "_id email"
+    );
+
+    if (existingAdmin) {
+      throw new Error(
+        "Admin bootstrap is disabled: an Admin account already exists."
+      );
+    }
 
     const user = await User.findOne({ email });
 
@@ -36,11 +55,6 @@ async function bootstrapAdmin(): Promise<void> {
       throw new Error(
         "Disabled accounts cannot be promoted to Admin."
       );
-    }
-
-    if (user.role === "Admin") {
-      console.log("This account is already an Admin.");
-      return;
     }
 
     user.role = "Admin";

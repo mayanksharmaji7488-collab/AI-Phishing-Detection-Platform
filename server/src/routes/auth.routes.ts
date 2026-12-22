@@ -6,6 +6,8 @@ import {
   register,
   login,
   getProfile,
+  updateProfile,
+  changePassword,
 } from "../controllers/auth.controller";
 
 import { authenticate } from "../middleware/auth.middleware";
@@ -39,5 +41,9 @@ router.post("/register", registrationLimiter, register);
 router.post("/login", loginLimiter, login);
 
 router.get("/me", authenticate, getProfile);
+
+router.patch("/profile", authenticate, updateProfile);
+
+router.patch("/password", authenticate, changePassword);
 
 export default router;

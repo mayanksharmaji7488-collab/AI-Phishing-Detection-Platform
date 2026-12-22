@@ -4,7 +4,29 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client</title>
+    <title>Sclaria – AI Phishing Detection Platform</title>
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("sclaria_theme") || "system";
+          var accent = localStorage.getItem("sclaria_accent") || "blue";
+          if (["zinc", "rose", "blue", "green", "orange"].indexOf(accent) === -1) {
+            accent = "blue";
+          }
+          document.documentElement.dataset.accent = accent;
+          var isDark =
+            theme === "dark" ||
+            (theme === "system" &&
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (isDark) {
+            document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

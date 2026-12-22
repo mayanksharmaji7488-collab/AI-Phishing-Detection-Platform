@@ -121,7 +121,8 @@ export default function RegisterPage() {
               onChange={handleChange}
               placeholder="Enter your full name"
               required
-              maxLength={100}
+              minLength={2}
+              maxLength={80}
               autoComplete="name"
               className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none transition focus:border-blue-500"
             />

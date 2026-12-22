@@ -1,11 +1,11 @@
-
 import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
+import ChatWidget from "../chat/ChatWidget";
 
 export default function MainLayout() {
   return (
-    <div className="flex h-screen overflow-hidden bg-[#f5f7fb]">
+    <div className="flex h-screen overflow-hidden bg-[#f5f7fb] dark:bg-slate-950">
       <div className="hidden md:block">
         <Sidebar />
       </div>
@@ -17,6 +17,8 @@ export default function MainLayout() {
           <Outlet />
         </div>
       </main>
+
+      <ChatWidget />
     </div>
   );
 }
